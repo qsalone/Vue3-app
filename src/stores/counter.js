@@ -1,32 +1,44 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
+import request from '@/config/request.js'
 
 export const useCounterStore = defineStore('counter', () => {
-  // 题目列表，模拟后端题目数据
-  const questionList = ref([
-    { id: 1, title: '1+1等于几？', options: ['1', '2', '3'], answer: 1 },
-    { id: 2, title: 'Vue3组合式API语法糖是？', options: ['script', 'script setup', 'options'], answer: 1 },
-    { id: 3, title: 'Pinia替代Vuex核心优势？', options: ['更繁琐', '结构简洁', '必须mutations'], answer: 1 }
-  ])
-
+  const questionList = ref([])
   // 当前题号，从0开始索引
   const currentIndex = ref(0)
   // 存储用户作答答案 {题号下标: 用户选择下标}
   const userAnswer = ref({}) 
   const totalCount = computed(() => questionList.value.length)
   const currentQuestion = computed(() => questionList.value[currentIndex.value])
-
+  const loading = ref(false)
+  const error = ref('')
+  const progress = computed(() =>
+    totalCount.value === 0 ? 0 : Math.round(((currentIndex.value + 1) / totalCount.value) * 100)
+  )
   const correctNum = computed(() => {
     let count = 0
     Object.keys(userAnswer.value).forEach(key => {
       const idx = Number(key)
-      if (userAnswer.value[key] === questionList.value[idx].answer) {
+      if (questionList.value[idx] && userAnswer.value[key] === questionList.value[idx].answer) {
         count++
       }
     })
     count*=5
     return count
   })
+  async function fetchQuestions() {
+    if (questionList.value.length > 0) return   // 已经加载过就不重复请求
+
+    loading.value = true
+    error.value = ''
+    try {
+      questionList.value = await request({ url: '/data/questions.json' })
+    } catch (e) {
+      error.value = e.message || '题目加载失败'
+    } finally {
+      loading.value = false
+    }
+  }
 
   function nextQuestion() {
       currentIndex.value++
@@ -44,9 +56,13 @@ export const useCounterStore = defineStore('counter', () => {
     questionList,
     currentIndex,
     userAnswer,
+    loading,
+    error,
     totalCount,
     currentQuestion,
+    progress,
     correctNum,
+    fetchQuestions,
     nextQuestion,
     selectAnswer,
     resetQuiz

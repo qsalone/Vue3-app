@@ -1,0 +1,7 @@
+[
+  { "id": 1, "title": "1 + 1 等于几？", "options": ["1", "2", "3"], "answer": 1 },
+  { "id": 2, "title": "Vue3 组合式 API 的语法糖是？", "options": ["<script setup>", "<script>", "setup()"], "answer": 0 },
+  { "id": 3, "title": "Pinia 替代 Vuex 的核心优势是？", "options": ["结构更繁琐", "必须写 mutations", "没有 mutations，写法更简洁"], "answer": 2 },
+  { "id": 4, "title": "Vue Router 实现路由懒加载的写法是？", "options": ["component: Home", "component: () => import('./Home.vue')", "import Home from './Home.vue'"], "answer": 1 },
+  { "id": 5, "title": "computed 和 methods 的主要区别是？", "options": ["computed 有缓存，依赖不变不重新计算", "没有区别", "methods 有缓存"], "answer": 0 }
+]
